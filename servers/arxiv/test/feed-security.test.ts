@@ -125,4 +125,20 @@ describe("arxiv feed fetching hardening", () => {
 
     await expect(searchWithFetch(fakeFetch)).rejects.toThrow(/timed out/);
   });
+
+  it("converts mid-stream read timeouts into external service errors", async () => {
+    const { fakeFetch } = captureFetch(
+      () =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            pull(controller) {
+              controller.error(new DOMException("The operation timed out.", "TimeoutError"));
+            },
+          }),
+          { status: 200 },
+        ),
+    );
+
+    await expect(searchWithFetch(fakeFetch)).rejects.toThrow(/timed out/);
+  });
 });

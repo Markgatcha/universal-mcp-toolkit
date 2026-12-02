@@ -159,6 +159,11 @@ async function readBoundedText(response: Response, maxBytes: number): Promise<st
       }
       chunks.push(decoder.decode(value, { stream: true }));
     }
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new ExternalServiceError(`arXiv request timed out after ${FEED_TIMEOUT_MS} ms.`);
+    }
+    throw error;
   } finally {
     if (exceeded) {
       await reader.cancel().catch(() => undefined);
