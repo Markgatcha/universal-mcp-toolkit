@@ -44,7 +44,7 @@
     "storage"
   ],
   "dependencies": {
-    "@supabase/supabase-js": "^2.119.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@universal-mcp-toolkit/core": "workspace:*",
     "zod": "4.6.7"
   },

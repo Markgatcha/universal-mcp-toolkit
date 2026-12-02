@@ -50,19 +50,19 @@
     "verify:published": "node scripts/smoke-published.mjs"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "^1.0.1",
-    "@changesets/cli": "^3.0.3",
+    "@changesets/changelog-github": "^2.0.0",
+    "@changesets/cli": "^3.1.0",
     "@types/dockerode": "^4.0.2",
     "@types/express": "^5.0.6",
-    "@types/node": "^26.6.6",
-    "oxlint": "^1.91.0",
-    "postcss": "8.5.32",
+    "@types/node": "^26.6.11",
+    "oxlint": "^1.96.0",
+    "postcss": "8.5.34",
     "rimraf": "^6.1.4",
-    "tsdown": "^0.23.5",
+    "tsdown": "^0.23.7",
     "tsx": "^4.23.15",
-    "turbo": "^2.11.10",
+    "turbo": "^2.11.13",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true

@@ -45,7 +45,7 @@
   ],
   "dependencies": {
     "@universal-mcp-toolkit/core": "workspace:*",
-    "openai": "^7.52.0",
+    "openai": "^7.66.0",
     "zod": "4.6.7"
   },
   "publishConfig": {
