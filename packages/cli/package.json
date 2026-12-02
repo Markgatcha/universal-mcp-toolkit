@@ -4,6 +4,10 @@
   "type": "module",
   "description": "28 prebuilt MCP (Model Context Protocol) servers — unified CLI for discovery, configuration, and runtime. Use with Claude Desktop, Cursor, Cline, and any MCP client.",
   "license": "MIT",
+  "funding": {
+    "type": "ko-fi",
+    "url": "https://ko-fi.com/hitvdrs"
+  },
   "bin": {
     "umt": "./dist/index.mjs"
   },

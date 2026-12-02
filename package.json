@@ -5,6 +5,10 @@
   "type": "module",
   "description": "The canonical open-source monorepo for production-ready MCP servers.",
   "license": "MIT",
+  "funding": {
+    "type": "ko-fi",
+    "url": "https://ko-fi.com/hitvdrs"
+  },
   "packageManager": "pnpm@12.6.0",
   "engines": {
     "node": ">=22.12.0",

@@ -4,6 +4,10 @@
   "type": "module",
   "description": "Shared runtime, validation, logging, transport, and DX primitives for universal-mcp-toolkit.",
   "license": "MIT",
+  "funding": {
+    "type": "ko-fi",
+    "url": "https://ko-fi.com/hitvdrs"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Markgatcha/universal-mcp-toolkit.git"

@@ -38,6 +38,10 @@
   ],
   "author": "Mark Gatcha",
   "license": "MIT",
+  "funding": {
+    "type": "ko-fi",
+    "url": "https://ko-fi.com/hitvdrs"
+  },
   "dependencies": {
     "@universal-mcp-toolkit/bridge": "workspace:*",
     "@universal-mcp-toolkit/core": "workspace:*"
