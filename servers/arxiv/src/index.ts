@@ -124,6 +124,11 @@ async function readBoundedText(response: Response, maxBytes: number): Promise<st
   if (contentLengthHeader !== null) {
     const contentLength = Number(contentLengthHeader);
     if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+      // Rejecting without consuming the body leaves the transfer open;
+      // cancel it so the connection is released immediately.
+      if (response.body !== null) {
+        await response.body.cancel().catch(() => undefined);
+      }
       throw sizeLimitError();
     }
   }
