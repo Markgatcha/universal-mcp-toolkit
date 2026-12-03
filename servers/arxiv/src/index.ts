@@ -107,6 +107,76 @@ const feedSchema = z.object({
   }),
 });
 
+// arXiv responses are untrusted input: cap how much of a feed we buffer before
+// parsing and bound how long we wait for it (CWE-400 uncontrolled resource
+// consumption). A 25-result feed is well under 1 MiB.
+const MAX_FEED_BYTES = 5 * 1024 * 1024;
+const MAX_ERROR_BYTES = 8 * 1024;
+const FEED_TIMEOUT_MS = 15_000;
+
+async function readBoundedText(response: Response, maxBytes: number): Promise<string> {
+  const sizeLimitError = (): ExternalServiceError =>
+    new ExternalServiceError(`arXiv response exceeded the ${maxBytes}-byte limit.`, {
+      statusCode: response.status,
+    });
+
+  const contentLengthHeader = response.headers.get("content-length");
+  if (contentLengthHeader !== null) {
+    const contentLength = Number(contentLengthHeader);
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+      // Rejecting without consuming the body leaves the transfer open;
+      // cancel it so the connection is released immediately.
+      if (response.body !== null) {
+        await response.body.cancel().catch(() => undefined);
+      }
+      throw sizeLimitError();
+    }
+  }
+
+  if (response.body === null) {
+    const text = await response.text();
+    if (text.length > maxBytes) {
+      throw sizeLimitError();
+    }
+    return text;
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  const chunks: Array<string> = [];
+  let receivedBytes = 0;
+  let exceeded = false;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) {
+        break;
+      }
+      receivedBytes += value.byteLength;
+      if (receivedBytes > maxBytes) {
+        exceeded = true;
+        break;
+      }
+      chunks.push(decoder.decode(value, { stream: true }));
+    }
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new ExternalServiceError(`arXiv request timed out after ${FEED_TIMEOUT_MS} ms.`);
+    }
+    throw error;
+  } finally {
+    if (exceeded) {
+      await reader.cancel().catch(() => undefined);
+    }
+    reader.releaseLock();
+  }
+  if (exceeded) {
+    throw sizeLimitError();
+  }
+  chunks.push(decoder.decode());
+  return chunks.join("");
+}
+
 function resolveEnv(source: NodeJS.ProcessEnv = process.env): ArxivEnv {
   return loadEnv(envShape, source);
 }
@@ -204,22 +274,31 @@ class FetchArxivClient implements ArxivClient {
       url.searchParams.set(key, String(value));
     }
 
-    const response = await this.fetchImpl(url, {
-      method: "GET",
-      headers: {
-        accept: "application/atom+xml, application/xml;q=0.9, text/xml;q=0.8",
-      },
-    });
+    let response: Response;
+    try {
+      response = await this.fetchImpl(url, {
+        method: "GET",
+        headers: {
+          accept: "application/atom+xml, application/xml;q=0.9, text/xml;q=0.8",
+        },
+        signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
+      });
+    } catch (error) {
+      if (error instanceof Error && error.name === "TimeoutError") {
+        throw new ExternalServiceError(`arXiv request timed out after ${FEED_TIMEOUT_MS} ms.`);
+      }
+      throw error;
+    }
 
     if (!response.ok) {
-      const body = await response.text();
+      const body = await readBoundedText(response, MAX_ERROR_BYTES);
       throw new ExternalServiceError(`arXiv request failed with status ${response.status}.`, {
         statusCode: response.status,
         details: body,
       });
     }
 
-    const xml = await response.text();
+    const xml = await readBoundedText(response, MAX_FEED_BYTES);
     const parsedXml: unknown = this.parser.parse(xml);
     const parsed = feedSchema.safeParse(parsedXml);
     if (!parsed.success) {
