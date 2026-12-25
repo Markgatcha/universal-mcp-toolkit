@@ -16,19 +16,6 @@ updates:
     labels:
       - "dependencies"
 
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    rebase-strategy: "auto"
-    groups:
-      npm-dependencies:
-        patterns:
-          - "*"
-    open-pull-requests-limit: 10
-    labels:
-      - "dependencies"
-
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
