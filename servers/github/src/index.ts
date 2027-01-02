@@ -1051,7 +1051,7 @@ function createGitHubApiClient(config: GitHubServerConfig): GitHubApiClient {
 
         return {
           data: {
-            id: response.data.id,
+            id: Number(response.data.id),
             body: response.data.body ?? params.body,
             html_url: response.data.html_url,
             url: response.data.url,
