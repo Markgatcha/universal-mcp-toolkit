@@ -46,7 +46,7 @@
   ],
   "dependencies": {
     "@universal-mcp-toolkit/core": "workspace:*",
-    "octokit": "^5.0.5",
+    "octokit": "^5.0.7",
     "zod": "4.6.7"
   },
   "publishConfig": {

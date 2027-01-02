@@ -47,7 +47,7 @@
     "url": "https://ko-fi.com/hitvdrs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@universal-mcp-toolkit/core": "workspace:*"
   },
   "peerDependencies": {
@@ -60,10 +60,10 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "tsdown": "^0.23.7",
-    "tsx": "^4.23.15",
-    "typescript": "7.0.2",
+    "@types/node": "^26.6.12",
+    "tsdown": "^0.23.13",
+    "tsx": "^4.23.18",
+    "typescript": "7.1.2",
     "vitest": "^5.1.2",
     "zod": "^4.6.7"
   },
